@@ -57,6 +57,8 @@
           prefixes: ['wb_bk_', 'cpaMastery', 'cpaTree', 'cpaScore'] },
         { id: 'work', name: '工作管理系统', icon: '🗂️',
           keys: ['workLogs', 'workTodos', 'workWeekly', 'workStaff', 'workCategories'] },
+        { id: 'taskcal', name: '个人任务看板', icon: '📅',
+          keys: ['personalTaskCalendar_v1'] },
         { id: 'diary', name: '日记', icon: '📝',
           keys: ['diary_app_data', 'diary_app_draft', 'diary_editor_font'] },
         { id: 'time', name: '时间统计', icon: '⏱️',
