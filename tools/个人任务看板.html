@@ -162,7 +162,20 @@
       box-shadow: 0 12px 40px rgba(0,0,0,.18);
     }
     dialog::backdrop { background: rgba(0,0,0,.35); }
-    .dlg-head { padding: 16px 20px; border-bottom: 1px solid var(--border); font-weight: 600; }
+    .dlg-head { padding: 16px 20px; border-bottom: 1px solid var(--border); font-weight: 600; position: relative; padding-right: 46px; }
+    .dlg-close {
+      position: absolute; right: 12px; top: 11px; border: 0; background: transparent;
+      color: var(--muted); font-size: 20px; line-height: 1; padding: 0 4px; border-radius: 4px;
+    }
+    .dlg-close:hover { color: var(--text); background: #f2f3f5; }
+    .type-list { display: grid; gap: 8px; }
+    .type-row { display: grid; grid-template-columns: 1fr 96px 54px auto; gap: 7px; align-items: center; }
+    .type-row input, .type-row select {
+      padding: 6px 8px; border: 1px solid var(--border); border-radius: 4px; font-size: 13px; color: var(--text); background: #fff; min-width: 0;
+    }
+    .type-row .type-count { color: var(--muted); font-size: 12px; text-align: right; white-space: nowrap; }
+    .type-row button { border: 0; background: transparent; color: var(--blue); font-size: 12px; padding: 3px 5px; }
+    .type-row button.del { color: #f53f3f; }
     .dlg-body { padding: 16px 20px; display: grid; gap: 12px; }
     .dlg-body label { display: grid; gap: 5px; font-size: 13px; color: #4e5969; }
     .dlg-body input, .dlg-body select {
@@ -180,6 +193,36 @@
       opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 99;
     }
     .toast.show { opacity: 1; }
+
+    /* ===== 项目总表 ===== */
+    .proj-toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .proj-toolbar input[type="text"], .proj-toolbar select {
+      border: 1px solid var(--border); background: #fff; border-radius: 4px; padding: 6px 9px; font-size: 13px; color: var(--text);
+    }
+    .proj-count { color: var(--muted); font-size: 12px; margin-left: auto; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; }
+    table.pt { width: 100%; border-collapse: collapse; min-width: 980px; }
+    .pt th {
+      background: #fafbfc; text-align: left; padding: 10px 12px; font-size: 13px; color: var(--muted);
+      border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    .pt td { padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
+    .pt tr:last-child td { border-bottom: 0; }
+    .status-pill {
+      display: inline-flex; align-items: center; border-radius: 10px; padding: 2px 9px; font-size: 12px; white-space: nowrap;
+      background: #f2f3f5; color: #4e5969;
+    }
+    .status-pill.doing { background: var(--other-bg); color: var(--blue-dark); }
+    .status-pill.done { background: var(--green-bg); color: #1f7a34; }
+    .status-pill.paused { background: var(--orange-bg); color: #a85d00; }
+    .progress-cell { display: flex; align-items: center; gap: 8px; min-width: 130px; }
+    .progress-track { flex: 1; height: 6px; background: #eef0f3; border-radius: 3px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--blue); border-radius: 3px; }
+    .progress-num { width: 34px; text-align: right; color: var(--muted); font-size: 12px; }
+    .row-actions button { border: 0; background: transparent; color: var(--blue); font-size: 12px; padding: 2px 5px; }
+    .row-actions button.del { color: #f53f3f; }
+    .empty-row { text-align: center; color: var(--muted); padding: 32px 12px; }
+    .dlg-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
     html.embedded #buildTag { display: none; }
     #buildTag {
@@ -216,7 +259,7 @@
     <div class="avatar">王</div>
   </header>
 
-  <main>
+  <main id="viewPersonal">
     <section class="card">
       <div class="card-title">个人任务日历</div>
 
@@ -225,11 +268,9 @@
         <button class="filter-btn" id="filterBtn">⚑ 筛选</button>
         <div class="filter-panel" id="filterPanel" hidden>
           <h4>按类型筛选</h4>
-          <label><input type="checkbox" data-type="plan" checked /> 计划 / 设计（绿）</label>
-          <label><input type="checkbox" data-type="dev" checked /> 开发 / 修复（橙）</label>
-          <label><input type="checkbox" data-type="remind" checked /> 邀请 / 测试（红）</label>
-          <label><input type="checkbox" data-type="other" checked /> 其他（蓝）</label>
+          <div id="typeFilters"></div>
           <input type="text" id="keywordInput" placeholder="搜索记录标题…" />
+          <button type="button" class="btn" id="manageTypesBtn" style="width:100%;margin-top:9px">⚙ 管理任务类型</button>
         </div>
       </div>
 
@@ -251,20 +292,53 @@
     </section>
   </main>
 
+  <main id="viewProject" hidden>
+    <section class="card">
+      <div class="card-title">项目总表</div>
+
+      <div class="proj-toolbar">
+        <button class="link-btn" id="addProjectBtn">+ 添加项目</button>
+        <input type="text" id="projSearch" placeholder="搜索项目名称 / 负责人…" />
+        <select id="projStatusFilter">
+          <option value="">全部状态</option>
+          <option value="todo">未开始</option>
+          <option value="doing">进行中</option>
+          <option value="done">已完成</option>
+          <option value="paused">暂停</option>
+        </select>
+        <span class="proj-count" id="projCount"></span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="pt">
+          <thead>
+            <tr>
+              <th style="width:190px">项目名称</th>
+              <th style="width:100px">负责人</th>
+              <th style="width:90px">状态</th>
+              <th style="width:120px">开始日期</th>
+              <th style="width:120px">结束日期</th>
+              <th style="width:150px">进度</th>
+              <th style="width:100px">关联任务数</th>
+              <th>备注</th>
+              <th style="width:96px">操作</th>
+            </tr>
+          </thead>
+          <tbody id="projectBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
   <dialog id="addDialog">
-    <div class="dlg-head" id="dlgTitle">添加记录</div>
+    <div class="dlg-head"><span id="dlgTitle">添加记录</span><button type="button" class="dlg-close" data-close="addDialog" title="关闭">×</button></div>
     <form id="taskForm">
       <div class="dlg-body">
         <label>记录标题<input type="text" id="fTitle" required maxlength="40" placeholder="例如：功能漏洞修复" /></label>
         <label>开始日期<input type="date" id="fStart" required /></label>
         <label>结束日期<input type="date" id="fEnd" required /></label>
         <label>类型
-          <select id="fType">
-            <option value="plan">计划 / 设计（绿）</option>
-            <option value="dev">开发 / 修复（橙）</option>
-            <option value="remind">邀请 / 测试（红）</option>
-            <option value="other">其他（蓝）</option>
-          </select>
+          <select id="fType"></select>
         </label>
       </div>
       <div class="dlg-foot">
@@ -274,17 +348,79 @@
     </form>
   </dialog>
 
+  <dialog id="projectDialog">
+    <div class="dlg-head"><span id="projDlgTitle">添加项目</span><button type="button" class="dlg-close" data-close="projectDialog" title="关闭">×</button></div>
+    <form id="projectForm">
+      <div class="dlg-body">
+        <label>项目名称<input type="text" id="pName" required maxlength="40" placeholder="例如：功能迭代计划" /></label>
+        <label>负责人<input type="text" id="pOwner" maxlength="20" placeholder="选填" /></label>
+        <label>状态
+          <select id="pStatus">
+            <option value="todo">未开始</option>
+            <option value="doing">进行中</option>
+            <option value="done">已完成</option>
+            <option value="paused">暂停</option>
+          </select>
+        </label>
+        <div class="dlg-grid2">
+          <label>开始日期<input type="date" id="pStart" required /></label>
+          <label>结束日期<input type="date" id="pEnd" required /></label>
+        </div>
+        <div class="dlg-grid2">
+          <label>进度（%）<input type="number" id="pProgress" min="0" max="100" value="0" /></label>
+          <label>关联任务数<input type="number" id="pTasks" min="0" value="0" /></label>
+        </div>
+        <label>备注<input type="text" id="pNote" maxlength="80" placeholder="选填" /></label>
+      </div>
+      <div class="dlg-foot">
+        <button type="button" class="danger" id="deleteProjectBtn" hidden>删除</button>
+        <button type="submit" class="primary">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="typeDialog">
+    <div class="dlg-head">管理任务类型<button type="button" class="dlg-close" data-close="typeDialog" title="关闭">×</button></div>
+    <div class="dlg-body">
+      <div class="type-list" id="typeList"></div>
+      <button type="button" class="btn" id="addTypeBtn">+ 新增类型</button>
+    </div>
+    <div class="dlg-foot">
+      <span style="color:var(--muted);font-size:12px">删除已使用类型时，其记录会自动改为第一种剩余类型</span>
+      <button type="button" class="primary" id="closeTypeBtn">完成</button>
+    </div>
+  </dialog>
+
   <div class="toast" id="toast"></div>
-  <div id="buildTag" title="构建版本（确认本设备加载的是哪一版）：本工具最后一次推送">V20261212a</div>
+  <div id="buildTag" title="构建版本（确认本设备加载的是哪一版）：本工具最后一次推送">V20261212c</div>
 
   <script>
     (function () {
       'use strict';
 
       var STORAGE_KEY = 'personalTaskCalendar_v1';
+      var PROJECT_STORAGE_KEY = 'taskBoardProjects_v1';
       var MAX_BARS = 2;
       var WEEKDAYS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
-      var TYPE_CLASS = { plan: 'green', dev: 'orange', remind: 'pink', other: 'other' };
+      var TYPES_STORAGE_KEY = 'taskBoardTypes_v1';
+      var TYPE_COLORS = [
+        { id: 'green', label: '绿色' },
+        { id: 'orange', label: '橙色' },
+        { id: 'pink', label: '红色' },
+        { id: 'other', label: '蓝色' }
+      ];
+      var seedTypes = [
+        { id: 'plan', name: '计划 / 设计', color: 'green' },
+        { id: 'dev', name: '开发 / 修复', color: 'orange' },
+        { id: 'remind', name: '邀请 / 测试', color: 'pink' },
+        { id: 'other', name: '其他', color: 'other' }
+      ];
+      var PROJECT_STATUS = {
+        todo:   { label: '未开始', cls: '' },
+        doing:  { label: '进行中', cls: 'doing' },
+        done:   { label: '已完成', cls: 'done' },
+        paused: { label: '已暂停', cls: 'paused' }
+      };
 
       var seedTasks = [
         { id: 1, title: '功能迭代计划', start: '2026-11-30', end: '2026-12-02', type: 'plan' },
@@ -299,10 +435,20 @@
         { id: 10, title: '功能测试与验收', start: '2026-12-20', end: '2026-12-20', type: 'remind' }
       ];
 
+      var seedProjects = [
+        { id: 1, name: '功能迭代计划', owner: '王宇庭', status: 'doing', start: '2026-11-30', end: '2026-12-09', progress: 65, taskCount: 5, note: '新功能设计 · 开发 · 调研' },
+        { id: 2, name: '社群运营推广', owner: '李敏', status: 'doing', start: '2026-12-05', end: '2026-12-20', progress: 40, taskCount: 3, note: '邀请用户在社群参与讨论' },
+        { id: 3, name: '内测与验收', owner: '张伟', status: 'todo', start: '2026-12-19', end: '2026-12-25', progress: 0, taskCount: 2, note: '内测邀请 · 测试验收' }
+      ];
+
       var tasks = loadTasks();
+      var projects = loadProjects();
+      var types = loadTypes();
       var state = { view: 'month', cursor: new Date(2026, 11, 12) };
       var filters = { types: { plan: true, dev: true, remind: true, other: true }, keyword: '' };
       var editingId = null;
+      var editingProjectId = null;
+      var activeTab = 'personal';
 
       var calendar = document.getElementById('calendar');
       var monthSelect = document.getElementById('monthSelect');
@@ -311,6 +457,12 @@
       var taskForm = document.getElementById('taskForm');
       var deleteBtn = document.getElementById('deleteBtn');
       var toastEl = document.getElementById('toast');
+      var projectDialog = document.getElementById('projectDialog');
+      var projectForm = document.getElementById('projectForm');
+      var deleteProjectBtn = document.getElementById('deleteProjectBtn');
+      var projectBody = document.getElementById('projectBody');
+      var typeDialog = document.getElementById('typeDialog');
+      var typeList = document.getElementById('typeList');
 
       function loadTasks() {
         try {
@@ -325,6 +477,37 @@
       function saveTasks() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks)); } catch (e) { showToast('本地存储不可用，数据仅在当前页有效'); }
       }
+      function loadProjects() {
+        try {
+          var raw = localStorage.getItem(PROJECT_STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) { /* ignore storage errors */ }
+        return seedProjects.slice();
+      }
+      function saveProjects() {
+        try { localStorage.setItem(PROJECT_STORAGE_KEY, JSON.stringify(projects)); } catch (e) { showToast('本地存储不可用，数据仅在当前页有效'); }
+      }
+      function loadTypes() {
+        try {
+          var raw = localStorage.getItem(TYPES_STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length) return parsed;
+          }
+        } catch (e) { /* ignore storage errors */ }
+        return seedTypes.slice();
+      }
+      function saveTypes() {
+        try { localStorage.setItem(TYPES_STORAGE_KEY, JSON.stringify(types)); } catch (e) { showToast('本地存储不可用，数据仅在当前页有效'); }
+      }
+      function typeOf(id) {
+        for (var i = 0; i < types.length; i++) if (types[i].id === id) return types[i];
+        return { id: 'other', name: '未分类', color: 'other' };
+      }
+      function typeClass(id) { return typeOf(id).color || 'other'; }
       function showToast(msg) {
         toastEl.textContent = msg;
         toastEl.classList.add('show');
@@ -356,7 +539,7 @@
 
       function visibleTasks() {
         return tasks.filter(function (t) {
-          if (!filters.types[t.type]) return false;
+          if (filters.types[t.type] === false) return false;
           if (filters.keyword && String(t.title).indexOf(filters.keyword) === -1) return false;
           return true;
         }).sort(function (a, b) {
@@ -406,7 +589,7 @@
           var startCol = Math.max(0, dayDiff(t.start, weekStart)) + 1;
           var endCol = Math.min(6, dayDiff(t.end, weekStart)) + 1;
           var span = Math.max(1, endCol - startCol + 1);
-          var bar = el('div', 'bar ' + (TYPE_CLASS[t.type] || 'other'), t.title);
+          var bar = el('div', 'bar ' + typeClass(t.type), t.title);
           bar.style.gridColumn = startCol + ' / span ' + span;
           bar.style.gridRow = String(idx + 1);
           bar.title = t.title + ' · ' + t.start + ' 至 ' + t.end;
@@ -426,7 +609,7 @@
           return wrap;
         }
         items.forEach(function (t) {
-          var row = el('div', 'agenda ' + (TYPE_CLASS[t.type] || 'other'));
+          var row = el('div', 'agenda ' + typeClass(t.type));
           var title = el('span', 'ag-title', t.title);
           var range = el('span', 'ag-range', t.start === t.end ? t.start : t.start + ' → ' + t.end);
           row.appendChild(title);
@@ -485,6 +668,214 @@
         renderCalendar();
       }
 
+      function colorLabel(id) {
+        for (var i = 0; i < TYPE_COLORS.length; i++) if (TYPE_COLORS[i].id === id) return TYPE_COLORS[i].label;
+        return '蓝色';
+      }
+
+      function renderTypeFilters() {
+        var box = document.getElementById('typeFilters');
+        box.innerHTML = '';
+        types.forEach(function (t) {
+          var label = el('label');
+          var cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.setAttribute('data-type', t.id);
+          cb.checked = filters.types[t.id] !== false;
+          cb.addEventListener('change', function () {
+            filters.types[t.id] = cb.checked;
+            render();
+          });
+          label.appendChild(cb);
+          label.appendChild(document.createTextNode(' ' + t.name + '（' + colorLabel(t.color) + '）'));
+          box.appendChild(label);
+        });
+      }
+
+      function renderTypeSelect() {
+        var sel = document.getElementById('fType');
+        sel.innerHTML = '';
+        types.forEach(function (t) {
+          var opt = document.createElement('option');
+          opt.value = t.id;
+          opt.textContent = t.name + '（' + colorLabel(t.color) + '）';
+          sel.appendChild(opt);
+        });
+      }
+
+      function deleteType(id) {
+        if (types.length <= 1) { showToast('至少保留一种任务类型'); return; }
+        var used = tasks.filter(function (x) { return x.type === id; }).length;
+        var fallback = types.filter(function (t) { return t.id !== id; })[0].id;
+        types = types.filter(function (t) { return t.id !== id; });
+        if (used) {
+          tasks = tasks.map(function (x) {
+            return x.type === id ? Object.assign({}, x, { type: fallback }) : x;
+          });
+          saveTasks();
+        }
+        delete filters.types[id];
+        saveTypes();
+        renderTypesUI();
+        render();
+        showToast(used ? '已删除，' + used + ' 条记录改为「' + typeOf(fallback).name + '」' : '类型已删除');
+      }
+
+      function renderTypeList() {
+        typeList.innerHTML = '';
+        types.forEach(function (t) {
+          var row = el('div', 'type-row');
+          var nameInput = document.createElement('input');
+          nameInput.type = 'text';
+          nameInput.value = t.name;
+          nameInput.maxLength = 20;
+          nameInput.addEventListener('change', function () {
+            var v = nameInput.value.trim();
+            if (!v) { nameInput.value = t.name; return; }
+            t.name = v;
+            saveTypes();
+            renderTypesUI();
+            render();
+          });
+
+          var colorSel = document.createElement('select');
+          TYPE_COLORS.forEach(function (c) {
+            var opt = document.createElement('option');
+            opt.value = c.id;
+            opt.textContent = c.label;
+            colorSel.appendChild(opt);
+          });
+          colorSel.value = t.color;
+          colorSel.addEventListener('change', function () {
+            t.color = colorSel.value;
+            saveTypes();
+            renderTypesUI();
+            render();
+          });
+
+          var used = tasks.filter(function (x) { return x.type === t.id; }).length;
+          var del = el('button', 'del', '删除');
+          del.type = 'button';
+          del.addEventListener('click', function () { deleteType(t.id); });
+
+          row.appendChild(nameInput);
+          row.appendChild(colorSel);
+          row.appendChild(el('span', 'type-count', used + ' 条'));
+          row.appendChild(del);
+          typeList.appendChild(row);
+        });
+      }
+
+      function renderTypesUI() {
+        renderTypeFilters();
+        renderTypeSelect();
+        renderTypeList();
+      }
+
+      function visibleProjects() {
+        var kw = document.getElementById('projSearch').value.trim();
+        var st = document.getElementById('projStatusFilter').value;
+        return projects.filter(function (p) {
+          if (st && p.status !== st) return false;
+          if (kw) {
+            var hay = String(p.name || '') + ' ' + String(p.owner || '') + ' ' + String(p.note || '');
+            if (hay.indexOf(kw) === -1) return false;
+          }
+          return true;
+        }).sort(function (a, b) {
+          return String(a.start).localeCompare(String(b.start)) || (a.id - b.id);
+        });
+      }
+
+      function renderProjects() {
+        projectBody.innerHTML = '';
+        var list = visibleProjects();
+        document.getElementById('projCount').textContent = '共 ' + list.length + ' 个项目';
+        if (!list.length) {
+          var emptyTr = el('tr');
+          var emptyTd = el('td', 'empty-row', '暂无项目记录，点击「+ 添加项目」新建');
+          emptyTd.colSpan = 9;
+          emptyTr.appendChild(emptyTd);
+          projectBody.appendChild(emptyTr);
+          return;
+        }
+        list.forEach(function (p) {
+          var tr = el('tr');
+          tr.appendChild(el('td', '', p.name || '—'));
+          tr.appendChild(el('td', '', p.owner || '—'));
+
+          var st = PROJECT_STATUS[p.status] || PROJECT_STATUS.todo;
+          var stTd = el('td');
+          stTd.appendChild(el('span', 'status-pill ' + st.cls, st.label));
+          tr.appendChild(stTd);
+
+          tr.appendChild(el('td', '', p.start || '—'));
+          tr.appendChild(el('td', '', p.end || '—'));
+
+          var prog = Math.max(0, Math.min(100, Number(p.progress) || 0));
+          var progTd = el('td');
+          var progCell = el('div', 'progress-cell');
+          var track = el('div', 'progress-track');
+          var fill = el('div', 'progress-fill');
+          fill.style.width = prog + '%';
+          track.appendChild(fill);
+          progCell.appendChild(track);
+          progCell.appendChild(el('span', 'progress-num', prog + '%'));
+          progTd.appendChild(progCell);
+          tr.appendChild(progTd);
+
+          tr.appendChild(el('td', '', Number(p.taskCount) || 0));
+          tr.appendChild(el('td', '', p.note || '—'));
+
+          var act = el('td', 'row-actions');
+          var edit = el('button', '', '编辑');
+          edit.type = 'button';
+          edit.addEventListener('click', function () { openProjectDialog(p); });
+          var del = el('button', 'del', '删除');
+          del.type = 'button';
+          del.addEventListener('click', function () {
+            var ok = true;
+            try { ok = window.confirm('确定删除项目「' + p.name + '」？'); } catch (e) { ok = true; }
+            if (!ok) return;
+            projects = projects.filter(function (x) { return x.id !== p.id; });
+            saveProjects();
+            renderProjects();
+            showToast('项目已删除');
+          });
+          act.appendChild(edit);
+          act.appendChild(del);
+          tr.appendChild(act);
+
+          projectBody.appendChild(tr);
+        });
+      }
+
+      function openProjectDialog(p) {
+        editingProjectId = p ? p.id : null;
+        document.getElementById('projDlgTitle').textContent = p ? '编辑项目' : '添加项目';
+        deleteProjectBtn.hidden = !p;
+        document.getElementById('pName').value = p ? p.name : '';
+        document.getElementById('pOwner').value = p ? (p.owner || '') : '';
+        document.getElementById('pStatus').value = p ? p.status : 'todo';
+        document.getElementById('pStart').value = p ? p.start : toISO(state.cursor);
+        document.getElementById('pEnd').value = p ? p.end : toISO(state.cursor);
+        document.getElementById('pProgress').value = p ? (Number(p.progress) || 0) : 0;
+        document.getElementById('pTasks').value = p ? (Number(p.taskCount) || 0) : 0;
+        document.getElementById('pNote').value = p ? (p.note || '') : '';
+        projectDialog.showModal();
+        document.getElementById('pName').focus();
+      }
+
+      function switchTab(tab) {
+        activeTab = tab;
+        document.getElementById('viewPersonal').hidden = tab !== 'personal';
+        document.getElementById('viewProject').hidden = tab !== 'project';
+        Array.prototype.forEach.call(document.querySelectorAll('.htab'), function (b) {
+          b.classList.toggle('active', b.getAttribute('data-tab') === tab);
+        });
+        if (tab === 'project') renderProjects();
+      }
+
       function openTaskDialog(task) {
         editingId = task ? task.id : null;
         var fTitle = document.getElementById('fTitle');
@@ -497,7 +888,7 @@
         var base = toISO(state.cursor);
         fStart.value = task ? task.start : base;
         fEnd.value = task ? task.end : base;
-        fType.value = task ? task.type : 'plan';
+        fType.value = task && typeOf(task.type).id !== 'other' ? task.type : (types[0] ? types[0].id : '');
         addDialog.showModal();
         fTitle.focus();
       }
@@ -506,10 +897,27 @@
       document.getElementById('filterBtn').addEventListener('click', function () {
         filterPanel.hidden = !filterPanel.hidden;
       });
-      Array.prototype.forEach.call(filterPanel.querySelectorAll('input[data-type]'), function (cb) {
-        cb.addEventListener('change', function () {
-          filters.types[cb.getAttribute('data-type')] = cb.checked;
-          render();
+      document.getElementById('manageTypesBtn').addEventListener('click', function () {
+        typeDialog.showModal();
+      });
+      document.getElementById('addTypeBtn').addEventListener('click', function () {
+        var id = 'type_' + Date.now();
+        types.push({ id: id, name: '新类型', color: 'other' });
+        filters.types[id] = true;
+        saveTypes();
+        renderTypesUI();
+        render();
+      });
+      document.getElementById('closeTypeBtn').addEventListener('click', function () { typeDialog.close(); });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function (b) {
+        b.addEventListener('click', function () {
+          var d = document.getElementById(b.getAttribute('data-close'));
+          if (d) d.close();
+        });
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('dialog'), function (d) {
+        d.addEventListener('click', function (e) {
+          if (e.target === d) d.close();
         });
       });
       document.getElementById('keywordInput').addEventListener('input', function (e) {
@@ -547,7 +955,7 @@
 
       Array.prototype.forEach.call(document.querySelectorAll('.htab'), function (b) {
         b.addEventListener('click', function () {
-          if (b.getAttribute('data-tab') !== 'personal') showToast('项目总表为预留入口，此原型仅演示个人任务看板');
+          switchTab(b.getAttribute('data-tab'));
         });
       });
       document.getElementById('menuBtn').addEventListener('click', function () { showToast('侧边栏为预留入口'); });
@@ -582,13 +990,56 @@
         showToast('记录已删除');
       });
 
+      document.getElementById('addProjectBtn').addEventListener('click', function () { openProjectDialog(null); });
+      document.getElementById('projSearch').addEventListener('input', renderProjects);
+      document.getElementById('projStatusFilter').addEventListener('change', renderProjects);
+
+      projectForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = document.getElementById('pName').value.trim();
+        var start = document.getElementById('pStart').value;
+        var end = document.getElementById('pEnd').value;
+        if (!name || !start || !end) return;
+        if (end < start) { showToast('结束日期不能早于开始日期'); return; }
+        var data = {
+          name: name,
+          owner: document.getElementById('pOwner').value.trim(),
+          status: document.getElementById('pStatus').value,
+          start: start,
+          end: end,
+          progress: Math.max(0, Math.min(100, Number(document.getElementById('pProgress').value) || 0)),
+          taskCount: Math.max(0, Number(document.getElementById('pTasks').value) || 0),
+          note: document.getElementById('pNote').value.trim()
+        };
+        if (editingProjectId) {
+          projects = projects.map(function (p) {
+            return p.id === editingProjectId ? Object.assign({ id: p.id }, data) : p;
+          });
+        } else {
+          projects.push(Object.assign({ id: Date.now() }, data));
+        }
+        saveProjects();
+        projectDialog.close();
+        renderProjects();
+        showToast(editingProjectId ? '项目已更新' : '项目已添加');
+      });
+      deleteProjectBtn.addEventListener('click', function () {
+        if (!editingProjectId) return;
+        projects = projects.filter(function (p) { return p.id !== editingProjectId; });
+        saveProjects();
+        projectDialog.close();
+        renderProjects();
+        showToast('项目已删除');
+      });
+
+      renderTypesUI();
       render();
 
       /* 导航页会读 #buildTag 显示「本工具版本」；独立打开时显示构建标记，iframe 内隐藏。 */
       try { if (window.self !== window.top) document.documentElement.className += ' embedded'; } catch (e) {}
       try {
         var bt = document.getElementById('buildTag');
-        if (bt && !bt.textContent.trim()) bt.textContent = 'V20261212a';
+        if (bt && !bt.textContent.trim()) bt.textContent = 'V20261212c';
       } catch (e) {}
     })();
   </script>

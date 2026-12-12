@@ -2601,7 +2601,7 @@ const MODULES = [
 
   {id:'studybk', name:'备考学习工作台', file:'tools/备考学习工作台.html', icon:'📐', desc:'科目/章节/知识点掌握热力图 · 记忆曲线复习 · 考点与感悟', keys:['wb_bk_profile','wb_bk_subjects','wb_bk_todos','wb_bk_time','wb_bk_checks','wb_bk_reviews','wb_bk_issues','wb_bk_gains','wb_bk_kps','wb_bk_kpch','wb_bk_heat','wb_bk_stg','wb_bk','cpaMasteryTree_v1','cpaMasteryScore_v1','cpaMasterySub_v1','cpaTreeEditMode_v1','cpaTreeLv_v1','cpaScoreCols_v1']},
 
-  {id:'taskcal', name:'个人任务看板', file:'tools/个人任务看板.html', icon:'📅', desc:'类飞书个人任务日历：月/周/日视图 · 跨天彩色任务条 · 今日高亮', keys:['personalTaskCalendar_v1']},
+  {id:'taskcal', name:'个人任务看板', file:'tools/个人任务看板.html', icon:'📅', desc:'类飞书个人任务日历：月/周/日视图 · 跨天任务条 · 项目总表', keys:['personalTaskCalendar_v1','taskBoardProjects_v1','taskBoardTypes_v1']},
 
 
 
@@ -4013,7 +4013,7 @@ document.addEventListener('pointerdown', e => {
    本页版本 = 项目最新推送版本（versions.json 的 latest）；**打开工具时恒量同时标出该工具自己的版本**（不再仅仅在两者不同时追加）。
    三级数据源逐级降级：versions.json → 上次缓存 → iframe 里工具页自报的版本。绝不阻塞渲染。 */
 (function(){
-  var NAV_VER = 'V20261212a';
+  var NAV_VER = 'V20261212c';
   var CACHE_KEY = 'hub_versions_cache_v1';
   var FILES = {};
   function badge(){ return document.getElementById('buildTag'); }

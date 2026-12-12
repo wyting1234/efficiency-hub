@@ -2,16 +2,16 @@
   "scheme": "V<YYYYMMDD><letters>",
   "note": "版本号由 version_bump.py 维护：同日每次推送取下一个字母；a..z, aa..zz, aaa..；跨天重置为 a。files 记录每个文件最后一次推送时的版本，index.html 恒等于全站最新版本。",
   "day": 20261212,
-  "seq": 1,
-  "latest": "V20261212a",
-  "updatedAt": "2026-12-12T10:23:40+08:00",
-  "note2": "新增独立工具「个人任务看板」（tools/个人任务看板.html）：复刻飞书个人任务日历的月/周/日视图、彩色跨天任务条、今日高亮、「还有 N 条记录」溢出提示、添加/编辑/删除、类型与关键词筛选；数据键 personalTaskCalendar_v1 已登记进 index.html MODULES 与 backup-hub.js MANIFEST。",
-  "note2_prev": "V20261015c：V20261015b 的曲线/任务部分补齐：记忆曲线、复习任务清单(getReviewItems 等)与完成提示也同步前移 1 天（与卡片首轮=当天一致），避免曲线显示与实际排期不符。",
+  "seq": 3,
+  "latest": "V20261212c",
+  "updatedAt": "2026-12-12T10:58:54+08:00",
+  "note2": "个人任务看板 V20261212c：① 补齐「项目总表」页签（项目名称/负责人/状态/起止日期/进度%/关联任务数/备注，支持增删改与搜索/状态筛选）；② 弹窗增加显式关闭按钮与点击遮罩关闭；③ 任务类型改为可自定义增删改与配色，筛选/下拉动态生成，删除已用类型时自动迁移其记录；④ 新增键 taskBoardProjects_v1、taskBoardTypes_v1 已登记进 MODULES 与 backup-hub MANIFEST，同步覆盖检查通过。",
+  "note2_prev": "V20261212b：个人任务看板补齐「项目总表」页签；新增数据键 taskBoardProjects_v1 并登记同步/备份清单。",
   "files": {
-    "index.html": "V20261212a",
+    "index.html": "V20261212c",
     "sync-github.js": "V20261013l",
     "tools/CPA会计掌握度系统.html": "V20260917i",
-    "tools/backup-hub.js": "V20261212a",
+    "tools/backup-hub.js": "V20261212c",
     "tools/code-previewer.html": "V20261013b",
     "tools/cpa学习工具1.html": "V20261015c",
     "tools/life-workbench.html": "V20261013b",
@@ -35,13 +35,18 @@
     "tools/日记.html": "V20261013b",
     "tools/时间统计.html": "V20261013b",
     "tools/时间统计2.html": "V20261013b",
-    "tools/个人任务看板.html": "V20261212a",
+    "tools/个人任务看板.html": "V20261212c",
     "tools/朝暮计.html": "V20261015a",
     "tools/消息获取.html": "V20261013b",
     "tools/阅读 (2).html": "V20261013b",
     "sync-gitee.js": "V20261013l"
   },
   "notes": [
+    {
+      "ver": "V20261212c",
+      "date": "2026-12-12T10:58:54+08:00",
+      "text": "个人任务看板 V20261212c：① 补齐「项目总表」页签，支持项目增删改、搜索与状态筛选；② 所有弹窗增加显式关闭按钮，并支持点击遮罩关闭，解决「添加记录后无法关闭」；③ 任务类型改为可自定义增删改与配色的独立管理面板，筛选与下拉框动态生成，删除已用类型时自动迁移其记录到第一种剩余类型；④ 新增键 taskBoardProjects_v1 / taskBoardTypes_v1 已登记进 index.html MODULES 与 backup-hub.js MANIFEST；同步覆盖检查：三个键均不在 EXCLUDE_KEYS/前缀排除内，shardOfKey 可归入 taskcal，modulesOfKeys 只精准重载该工具，不会退化为全站刷新。"
+    },
     {
       "ver": "V20261212a",
       "date": "2026-12-12T10:23:40+08:00",
